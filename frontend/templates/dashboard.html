@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
+    <script src="{{ url_for('static', filename='js/chart.min.js') }}"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div class="brand">
+                <span class="brand-badge">$</span>
+                <div>
+                    <h1>Expense Tracker</h1>
+                    <p class="brand-subtitle">Track income, spending, and monthly trends</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <div class="user-pill">
+                    <span class="user-avatar" id="userAvatar">U</span>
+                    <span id="userName">Loading...</span>
+                </div>
+                <button id="logoutBtn" class="btn btn-outline-light btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="dashboard">
+            <!-- Dashboard Stats -->
+            <div class="dashboard-grid">
+                <div class="card stat-card stat-expense">
+                    <span class="stat-label">Total Expenses</span>
+                    <div class="amount total-expenses" id="totalExpenses">$0.00</div>
+                </div>
+                <div class="card stat-card stat-income">
+                    <span class="stat-label">Total Income</span>
+                    <div class="amount total-income" id="totalIncome">$0.00</div>
+                </div>
+                <div class="card stat-card stat-balance">
+                    <span class="stat-label">Balance</span>
+                    <div class="amount balance" id="balance">$0.00</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <ul class="nav-tabs">
+                <li><a href="#" class="active" data-tab="expensesTab">History</a></li>
+                <li><a href="#" data-tab="addExpenseTab">Add Transaction</a></li>
+                <li><a href="#" data-tab="chartsTab">Charts</a></li>
+            </ul>
+
+            <!-- Expenses Tab -->
+            <div class="tab-content" id="expensesTab">
+                <div class="card">
+                    <div class="section-header">
+                        <h2>Transaction History</h2>
+                        <div class="filter-group">
+                            <label for="typeFilter">Filter:</label>
+                            <select id="typeFilter">
+                                <option value="all">All</option>
+                                <option value="expense">Expenses</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="expenses-list">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Type</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesList">
+                                <!-- Expenses will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Expense Tab -->
+            <div class="tab-content" id="addExpenseTab" style="display: none;">
+                <div class="card form-card">
+                    <h2>Add New Transaction</h2>
+                    <div class="alert alert-success" id="expenseSuccess"></div>
+                    <div class="alert alert-danger" id="expenseError"></div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="expenseDate">Date</label>
+                            <input type="date" id="expenseDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="expenseType">Type</label>
+                            <select id="expenseType">
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="expenseCategory">Category</label>
+                            <select id="expenseCategory">
+                                <option value="">Select a category</option>
+                                <option value="food">Food &amp; Dining</option>
+                                <option value="transportation">Transportation</option>
+                                <option value="utilities">Utilities</option>
+                                <option value="entertainment">Entertainment</option>
+                                <option value="shopping">Shopping</option>
+                                <option value="health">Health &amp; Medical</option>
+                                <option value="housing">Housing</option>
+                                <option value="income">Income</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="expenseAmount">Amount ($)</label>
+                            <input type="number" id="expenseAmount" placeholder="0.00" step="0.01" min="0">
+                        </div>
+                        <div class="form-group form-group-full">
+                            <label for="expenseDescription">Description</label>
+                            <input type="text" id="expenseDescription" placeholder="Enter a short description">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button id="addExpenseBtn" class="btn btn-success">Add Transaction</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Tab -->
+            <div class="tab-content" id="chartsTab" style="display: none;">
+                <div class="charts-container">
+                    <div class="card chart-card">
+                        <div class="chart-header">
+                            <h2>Expenses by Category</h2>
+                            <p class="chart-subtitle">Breakdown of your spending</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="categoryChart"></canvas>
+                            <p class="chart-empty" id="categoryChartMessage" style="display: none;"></p>
+                        </div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="chart-header">
+                            <h2>Monthly Overview</h2>
+                            <p class="chart-subtitle">Expenses vs. income over time</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="monthlyChart"></canvas>
+                            <p class="chart-empty" id="monthlyChartMessage" style="display: none;"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=2"></script>
+    <script src="{{ url_for('static', filename='js/expenses.js') }}?v=2"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}?v=2"></script>
+</body>
+</html>
